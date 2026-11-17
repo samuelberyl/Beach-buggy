@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TAPHY BEACH BUGGY 🏖️🏎️</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:white;text-align:center;overflow:hidden}
+.top{background:#ff6600;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:14px}
+.top span{color:#fff}
+.top .title{font-size:18px;text-shadow:2px 2px 0 #000}
+#gameWrap{position:relative;width:100%;max-width:650px;height:430px;margin:0 auto;background:linear-gradient(#87ceeb 0%, #ffeaa7 35%, #fdcb6e 35%, #e17055 36%, #fdcb6e 36%, #ffeaa7 100%);overflow:hidden;border:4px solid #ff6600}
+#road{position:absolute;left:50%;transform:translateX(-50%);top:0;width:72%;height:100%;background:#555;border-left:6px dashed #fff;border-right:6px dashed #fff}
+#roadCenter{position:absolute;left:50%;transform:translateX(-50%);top:0;width:4px;height:100%;background:repeating-linear-gradient(#fff 0 20px, transparent 20px 40px)}
+#playerCar{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:62px;z-index:10;filter:drop-shadow(3px 3px 0 rgba(0,0,0,0.4))}
+#playerName{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#ff6600;color:white;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:bold;white-space:nowrap;z-index:10}
+.enemyCar{position:absolute;font-size:52px;z-index:5}
+.coin{position:absolute;font-size:30px;z-index:4}
+.palm{position:absolute;font-size:38px;z-index:2;opacity:0.9}
+.speedLines{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;opacity:0.3}
+.hud{display:flex;justify-content:center;gap:8px;padding:8px;background:#111;flex-wrap:wrap}
+.hud div{background:#222;padding:8px 14px;border-radius:10px;font-weight:bold;font-size:14px}
+.hud div b{color:#ffcc00;font-size:18px}
+.controls{padding:10px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;background:#111}
+.controls button{background:#333;color:white;border:2px solid #555;padding:16px 22px;border-radius:15px;font-size:24px;font-weight:bold;cursor:pointer}
+.controls button:active{background:#ff6600}
+.controls button.go{background:#00a651;border-color:#00ff88}
+.controls button.brake{background:#cc0000;border-color:#ff6666}
+.startScreen{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.88);z-index:30;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px}
+.startScreen h1{font-size:42px;color:#ffcc00;text-shadow:3px 3px 0 #ff6600;line-height:1}
+.startScreen h2{font-size:20px;color:white;margin:6px 0}
+.car-select{display:flex;gap:10px;margin:10px 0}
+.car-select div{font-size:44px;padding:10px;border:3px solid #333;border-radius:12px;cursor:pointer;background:#222}
+.car-select div.sel{border-color:#ffcc00;background:#444;transform:scale(1.15)}
+.bigBtn{background:#ffcc00;color:#111;border:none;padding:15px 35px;border-radius:30px;font-weight:bold;font-size:20px;cursor:pointer;margin:8px}
+.bigBtn2{background:#00a651;color:white;border:none;padding:11px 22px;border-radius:30px;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="top"><span>🏖️ TAPHY BEACH BUGGY</span><span>🏆 BEST: <span id="bestScore">0</span></span><span>🔊 <span onclick="toggleSound()" style="cursor:pointer" id="soundBtn">🔊 ON</span></span></div>
+
+<div class="hud">
+<div>🪙 COINS<br><b id="coins">0</b></div>
+<div>⭐ SCORE<br><b id="score">0</b></div>
+<div>❤️ LIVES<br><b id="lives">3</b></div>
+<div>🏎️ SPEED<br><b id="speed">0</b> KM/H</div>
+<div>🏁 DISTANCE<br><b id="dist">0</b> m</div>
+<div>🏆 LAP<br><b id="lap">1</b>/3</div>
+</div>
+
+<div id="gameWrap">
+<div id="road"><div id="roadCenter"></div></div>
+<div class="speedLines" id="speedLines"></div>
+<div id="playerName">TAPHY 🏎️</div>
+<div id="playerCar">🏎️</div>
+
+<div class="startScreen" id="startScreen">
+<h1>🏖️ BEACH<br>BUGGY</h1>
+<h2>🏎️ TAPHY RACING EDITION</h2>
+<p style="color:#ddd;line-height:1.6">🏎️ Race on the Beach!<br>🪙 Collect Coins<br>💥 Avoid Other Cars!<br>🏁 Finish 3 Laps to WIN!</p>
+<p style="color:#ffcc00;font-weight:bold;margin:6px 0">Choose Your Buggy:</p>
+<div class="car-select" id="carSelect">
+<div class="sel" onclick="selectCar('🏎️',this)">🏎️</div>
+<div onclick="selectCar('🚙',this)">🚙</div>
+<div onclick="selectCar('🚗',this)">🚗</div>
+<div onclick="selectCar('🏍️',this)">🏍️</div>
+<div onclick="selectCar('🚜',this)">🚜</div>
+</div>
+<button class="bigBtn" onclick="startGame()">▶️ START RACE!</button>
+<button class="bigBtn2" onclick="alert('HOW TO PLAY:\n\n📱 Phone: Use LEFT / RIGHT buttons\n💻 Computer: ← → Arrow Keys\n\n🏎️ Avoid red cars!\n🪙 Collect coins = +10\n🏁 3 Laps = WIN!')">❓ How To Play</button>
+<p style="font-size:12px;color:#888;margin-top:8px">Made by Taphy Samson - Homabay Beach</p>
+</div>
+
+<div class="startScreen" id="overScreen" style="display:none">
+<h1 id="overTitle">🏁 RACE FINISHED!</h1>
+<p id="overText" style="margin:10px 0;line-height:1.6"></p>
+<p style="font-size:28px;font-weight:bold;color:#ffcc00">Final Score: <span id="finalScore">0</span></p>
+<button class="bigBtn" onclick="startGame()">🔄 RACE AGAIN</button>
+<button class="bigBtn2" onclick="showMenu()">🏠 Menu</button>
+</div>
+</div>
+
+<div class="controls">
+<button onclick="moveLeft()">⬅️ LEFT</button>
+<button class="go" onclick="speedUp()">💨 GAS</button>
+<button onclick="moveRight()">RIGHT ➡️</button>
+<button class="brake" onclick="brake()">🛑 BRAKE</button>
+<button onclick="pauseGame()" id="pauseBtn">⏸️ PAUSE</button>
+</div>
+<p style="padding:8px;background:#000;color:#aaa;font-size:13px">💻 Computer: ← → to steer, ↑ = Gas, ↓ = Brake | 📱 Phone: Use buttons | 🪙 Coin = +10 | 💥 Crash = -1 Life</p>
+
+<script>
+let myCar='🏎️';
+let score=0, coins=0, lives=3, speed=0, dist=0, lap=1;
+let playing=false, paused=false;
+let playerX=50; // percent
+let enemies=[], coinObjs=[], palms=[];
+let gameTimer=null, spawnTimer=null;
+let soundOn=true;
+let best=localStorage.getItem('beachBest')||0;
+document.getElementById('bestScore').innerText=best;
+
+function toggleSound(){ soundOn=!soundOn; document.getElementById('soundBtn').innerText=soundOn?'🔊 ON':'🔇 OFF'; }
+function beep(f){ if(!soundOn) return; try{ let ctx=new (window.AudioContext||window.webkitAudioContext)(); let o=ctx.createOscillator(); o.frequency.value=f; o.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+0.08); }catch(e){} }
+function selectCar(car,el){
+  myCar=car;
+  document.querySelectorAll('.car-select div').forEach(d=>d.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('playerCar').innerText=car;
+}
+function startGame(){
+  score=0; coins=0; lives=3; speed=40; dist=0; lap=1; playerX=50;
+  document.getElementById('coins').innerText=0;
+  document.getElementById('score').innerText=0;
+  document.getElementById('lives').innerText=3;
+  document.getElementById('speed').innerText=40;
+  document.getElementById('dist').innerText=0;
+  document.getElementById('lap').innerText=1;
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('overScreen').style.display='none';
+  document.getElementById('pauseBtn').innerText='⏸️ PAUSE';
+  document.querySelectorAll('.enemyCar,.coin,.palm').forEach(e=>e.remove());
+  enemies=[]; coinObjs=[]; palms=[];
+  document.getElementById('playerCar').innerText=myCar;
+  playing=true; paused=false;
+  updatePlayer();
+  clearInterval(gameTimer); clearInterval(spawnTimer);
+  gameTimer=setInterval(gameLoop,40);
+  spawnTimer=setInterval(spawnStuff,700);
+  beep(600);
+}
+function showMenu(){
+  document.getElementById('overScreen').style.display='none';
+  document.getElementById('startScreen').style.display='flex';
+  playing=false;
+  clearInterval(gameTimer); clearInterval(spawnTimer);
+}
+function pauseGame(){
+  if(!playing) return;
+  paused=!paused;
+  document.getElementById('pauseBtn').innerText=paused?'▶️ RESUME':'⏸️ PAUSE';
+}
+function updatePlayer(){
+  let car=document.getElementById('playerCar');
+  let name=document.getElementById('playerName');
+  car.style.left=playerX+'%';
+  name.style.left=playerX+'%';
+}
+function moveLeft(){ if(!playing||paused) return; playerX=Math.max(18,playerX-7); updatePlayer(); }
+function moveRight(){ if(!playing||paused) return; playerX=Math.min(82,playerX+7); updatePlayer(); }
+function speedUp(){ if(!playing||paused) return; speed=Math.min(180,speed+20); document.getElementById('speed').innerText=speed; beep(900); }
+function brake(){ if(!playing||paused) return; speed=Math.max(0,speed-25); document.getElementById('speed').innerText=speed; }
+function spawnStuff(){
+  if(!playing||paused) return;
+  let wrap=document.getElementById('gameWrap');
+  let r=Math.random();
+  if(r<0.45){
+    // Enemy car
+    let e=document.createElement('div'); e.className='enemyCar';
+    let cars=['🚗','🚙','🚕','🚓','🚐'];
+    e.innerText=cars[Math.floor(Math.random()*cars.length)];
+    let x=18+Math.random()*64;
+    e.style.left=x+'%'; e.style.top='-60px';
+    wrap.appendChild(e);
+    enemies.push({el:e,x:x,y:-60});
+  } else if(r<0.75){
+    // Coin
+    let c=document.createElement('div'); c.className='coin'; c.innerText='🪙';
+    let x=20+Math.random()*60;
+    c.style.left=x+'%'; c.style.top='-40px';
+    wrap.appendChild(c);
+    coinObjs.push({el:c,x:x,y:-40});
+  } else {
+    // Palm tree on side
+    let p=document.createElement('div'); p.className='palm'; p.innerText=Math.random()>0.5?'🌴':'🌊';
+    let side=Math.random()>0.5;
+    p.style.left=side?'92%':'2%'; p.style.top='-40px';
+    wrap.appendChild(p);
+    palms.push({el:p,y:-40,side:side});
+  }
+}
+function gameLoop(){
+  if(!playing||paused) return;
+  // Natural slow down
+  if(speed>40) speed-=0.2;
+  if(speed<30) speed+=0.2;
+  document.getElementById('speed').innerText=Math.floor(speed);
+  dist+=Math.floor(speed/10);
+  document.getElementById('dist').innerText=dist;
+  // Lap check - every 1000m = 1 lap
+  let newLap=Math.floor(dist/1000)+1;
+  if(newLap!=lap){
+    lap=newLap;
+    document.getElementById('lap').innerText=Math.min(lap,3);
+    beep(1200);
+    if(lap>3){ finishRace(true); return; }
+  }
+  score+=1;
+  document.getElementById('score').innerText=score;
+  let moveSpeed = 4 + speed/25;
+
+  // Enemies
+  enemies.forEach((e,i)=>{
+    e.y+=moveSpeed; e.el.style.top=e.y+'px';
+    // Crash? player at bottom ~ 340px, playerX vs enemy x
+    if(e.y>300 && e.y<370 && Math.abs(e.x-playerX)<8){
+      lives--; document.getElementById('lives').innerText=lives;
+      e.el.remove(); enemies.splice(i,1); beep(200);
+      document.getElementById('playerCar').innerText='💥';
+      setTimeout(()=>{ if(playing) document.getElementById('playerCar').innerText=myCar; },400);
+      if(lives<=0) finishRace(false);
+    } else if(e.y>450){ e.el.remove(); enemies.splice(i,1); }
+  });
+  // Coins
+  coinObjs.forEach((c,i)=>{
+    c.y+=moveSpeed; c.el.style.top=c.y+'px';
+    if(c.y>300 && c.y<370 && Math.abs(c.x-playerX)<7){
+      coins++; score+=10;
+      document.getElementById('coins').innerText=coins;
+      document.getElementById('score').innerText=score;
+      c.el.remove(); coinObjs.splice(i,1); beep(1000);
+    } else if(c.y>450){ c.el.remove(); coinObjs.splice(i,1); }
+  });
+  // Palms
+  palms.forEach((p,i)=>{
+    p.y+=moveSpeed; p.el.style.top=p.y+'px';
+    if(p.y>450){ p.el.remove(); palms.splice(i,1); }
+  });
+}
+function finishRace(won){
+  playing=false;
+  clearInterval(gameTimer); clearInterval(spawnTimer);
+  if(score>best){ best=score; localStorage.setItem('beachBest',best); document.getElementById('bestScore').innerText=best; }
+  document.getElementById('finalScore').innerText=score;
+  document.getElementById('overTitle').innerText=won?'🏆 YOU WIN! CHAMPION!':'💥 GAME OVER!';
+  document.getElementById('overText').innerText=won?'You finished 3 Laps! You are the Beach Buggy Champion! Coins: '+coins+' | Distance: '+dist+'m' : 'You crashed! You collected '+coins+' coins and drove '+dist+'m. Try again!';
+  document.getElementById('overScreen').style.display='flex';
+  beep(won?1500:200);
+}
+document.addEventListener('keydown',function(e){
+  if(e.code=='ArrowLeft') moveLeft();
+  if(e.code=='ArrowRight') moveRight();
+  if(e.code=='ArrowUp'){ e.preventDefault(); speedUp(); }
+  if(e.code=='ArrowDown'){ e.preventDefault(); brake(); }
+});
+</script>
+
+</body>
+</html>
